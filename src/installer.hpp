@@ -20,7 +20,8 @@ struct Settings {
 };
 
 // Parse published SDK links for the given OS and CPU into unique packages.
-std::vector<Package> catalog(const std::string& body, const std::string& target);
+std::vector<Package> catalog(const std::string& body, const std::string& target,
+                             const std::string& branch = {});
 
 // Validate a branch argument and strip the optional GitHub tree prefix.
 std::string branchName(std::string input);

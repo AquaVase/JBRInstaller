@@ -97,7 +97,8 @@ static std::string branchReleases(unsigned page, const std::string& branch) {
 
 // Decode GitHub JSON before scanning Markdown so escaped characters remain intact.
 std::string releases(unsigned page, const std::string& branch) {
-    if (!branch.empty()) {
+    // The jbr21 README indexes older Java lines, so use the paged release feed.
+    if (!branch.empty() && branch != "jbr21") {
         return branchReleases(page, branch);
     }
     const std::string endpoint = "https://api.github.com/repos/JetBrains/JetBrainsRuntime/releases?per_page=10&page=";

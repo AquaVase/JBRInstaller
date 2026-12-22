@@ -31,6 +31,11 @@ static void catalogChecks() {
     const std::string sha256(64, 'b');
     require(jbr::digest(sha256 + "  sdk.tar.gz") == sha256, "SHA-256 parsing");
     const std::string stem = "jbrsdk_jcef-21.0.2-windows-x64-b123.4";
+    const auto mixed = links(stem + ".zip") + links("jbrsdk-17.0.9-windows-x64-b1087.7.zip");
+    const auto java17 = jbr::catalog(mixed, "windows-x64", "jbr17");
+    const auto java21 = jbr::catalog(mixed, "windows-x64", "jbr21");
+    require(java17.size() == 1 && java17.front().major == "17", "JBR 17 filter");
+    require(java21.size() == 1 && java21.front().major == "21", "JBR 21 filter");
     auto notes = links(stem + ".tar.gz") + links(stem + ".zip");
     notes += links(stem + "_pdb.zip");
     notes += links("jbrsdk-25-windows-x64-fastdebug-b456.7.tar.gz");

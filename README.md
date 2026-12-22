@@ -4,7 +4,7 @@ C++20 安装器，提供原生 Win32 中文界面与命令行入口，从 [JetBr
 
 ## 图形界面
 
-运行 `build\Release\JBRInstallerUI.exe`。默认加载全部发布，选择 jbr11 或手动输入分支名后点击“刷新列表”。选中构建，指定安装父目录并按需勾选系统设置，点击“安装”核对更改。下载与解压在后台执行，窗口显示已下载的 MiB 数。确认前可取消，操作开始后需等到完成再关闭。
+运行 `build\Release\JBRInstallerUI.exe`。默认加载全部发布，选择 jbr11、jbr17、jbr21 或手动输入分支名后点击“刷新列表”。选中构建，指定安装父目录并按需勾选系统设置，点击“安装”核对更改。下载与解压在后台执行，窗口显示已下载的 MiB 数。确认前可取消，操作开始后需等到完成再关闭。
 
 默认安装目录和系统设置需要管理员权限。普通用户可选择个人可写目录，并保持所有系统选项为默认值。
 
@@ -27,7 +27,7 @@ ctest --test-dir build -C Release --output-on-failure
 .\build\Release\JBRInstaller.exe --list --page 2
 ```
 
-使用 `--branch tree/jbr11 --list` 查看 JBR 11，使用 `--branch jbr11` 进入安装。分支模式仅列出该分支 README 直接链接的 GitHub Releases 中的兼容 SDK，可能不包含所有历史构建。省略该参数可浏览整个仓库的发布列表。
+使用 `--branch tree/jbr11 --list` 查看 JBR 11，使用 `--branch jbr11` 进入安装。jbr21 从全部发布中按 Java 21 筛选，当前页无匹配时请翻页。其他分支读取该分支 README 直接链接的发布，jbr11 和 jbr17 会额外筛选主版本，可能不包含所有历史构建。省略该参数可浏览整个仓库的发布列表。
 
 每页读取 10 条发布记录。输入序号选择构建，输入 n 翻页，q 退出。普通开发可选标准版，需要内嵌浏览器时选带 jcef 的构建，调试虚拟机时可选 fastdebug。具体选项以该页文件名为准。仅接受发布说明中带校验链接的 JetBrains SDK，跳过符号包，同一构建优先 ZIP。旧版链接格式可能无法识别。
 

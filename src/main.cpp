@@ -77,14 +77,14 @@ static int run(int count, wchar_t** arguments) {
     while (true) {
         std::cout << platform << " | GitHub releases | page " << page << '\n';
         if (!branch.empty()) {
-            std::cout << "Branch README: " << branch << '\n';
+            std::cout << "Branch: " << branch << '\n';
         }
         const auto notes = releases(page, branch);
         if (notes.empty()) {
             std::cout << "End of releases.\n";
             return 0;
         }
-        const auto packages = catalog(notes, platform);
+        const auto packages = catalog(notes, platform, branch);
         unsigned index = 1;
         for (const auto& package : packages) {
             std::cout << index << ") " << package.file << '\n';

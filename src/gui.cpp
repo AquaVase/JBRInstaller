@@ -113,7 +113,7 @@ struct Dialog {
             }
             const auto notes = jbr::releases(requested, branch);
             result.hasNotes = !notes.empty();
-            result.packages = jbr::catalog(notes, jbr::target());
+            result.packages = jbr::catalog(notes, jbr::target(), branch);
         });
     }
 
@@ -231,6 +231,8 @@ struct Dialog {
         window = handle;
         choice(ID_BRANCH, allBranches);
         choice(ID_BRANCH, L"jbr11");
+        choice(ID_BRANCH, L"jbr17");
+        choice(ID_BRANCH, L"jbr21");
         choice(ID_KEYS, L"保留现有注册项");
         choice(ID_KEYS, L"覆盖为新 SDK");
         choice(ID_KEYS, L"清除现有注册项");

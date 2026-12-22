@@ -35,7 +35,9 @@ std::vector<std::string> releaseTags(const std::string& markdown) {
 }
 
 // Keep only complete SDK archive links with matching checksum links.
-std::vector<Package> catalog(const std::string& body, const std::string& target) {
+std::vector<Package> catalog(const std::string& body, const std::string& target,
+                             const std::string& branch) {
+    const bool preset = branch == "jbr11" || branch == "jbr17" || branch == "jbr21";
     // Bound the filename alphabet and exclude symbol archives by requiring a numeric build.
     static const std::regex link(
         R"(\(https://cache-redirector\.jetbrains\.com/intellij-jbr/(jbrsdk(?:_[a-zA-Z0-9_]+)?-([0-9]+)[0-9._]*-([a-z0-9]+-[a-z0-9]+)(?:-[a-zA-Z0-9_]+)*-b[0-9.]+\.(zip|tar\.gz))\))");
@@ -44,6 +46,9 @@ std::vector<Package> catalog(const std::string& body, const std::string& target)
     const std::sregex_iterator end;
     for (std::sregex_iterator match(body.begin(), body.end(), link); match != end; ++match) {
         const auto& groups = *match;
+        if (preset && "jbr" + groups[2].str() != branch) {
+            continue;
+        }
         if (groups[3].str() != target) {
             continue;
         }
