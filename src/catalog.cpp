@@ -1,0 +1,59 @@
+#include "installer.hpp"
+#include <algorithm>
+#include <cctype>
+#include <regex>
+#include <set>
+#include <stdexcept>
+
+namespace jbr {
+// Keep only complete SDK archive links with matching checksum links.
+std::vector<Package> catalog(const std::string& body, const std::string& target) {
+    // Bound the filename alphabet and exclude symbol archives by requiring a numeric build.
+    static const std::regex link(
+        R"(\(https://cache-redirector\.jetbrains\.com/intellij-jbr/(jbrsdk(?:_[a-zA-Z0-9_]+)?-([0-9]+)[0-9.]*-([a-z0-9]+-[a-z0-9]+)(?:-[a-zA-Z0-9_]+)*-b[0-9.]+\.(zip|tar\.gz))\))");
+    std::set<std::string> seen;
+    std::vector<Package> packages;
+    const std::sregex_iterator end;
+    for (std::sregex_iterator match(body.begin(), body.end(), link); match != end; ++match) {
+        const auto& groups = *match;
+        if (groups[3].str() != target) {
+            continue;
+        }
+        const auto file = groups[1].str();
+        const auto checksum = file + ".checksum";
+        if (body.find("/" + checksum + ")") == std::string::npos) {
+            continue;
+        }
+        if (seen.insert(file).second) {
+            packages.push_back({file, groups[2].str(), checksum});
+        }
+    }
+    // Prefer ZIP when both encodings of the same build exist.
+    std::erase_if(packages, [&seen](const Package& package) {
+        const auto& file = package.file;
+        if (!file.ends_with(".tar.gz")) {
+            return false;
+        }
+        const auto stem = file.substr(0, file.size() - 7);
+        return seen.contains(stem + ".zip");
+    });
+    return packages;
+}
+
+// Read the first whitespace-delimited checksum field and validate its length and alphabet.
+std::string digest(const std::string& metadata) {
+    const auto separator = metadata.find_first_of(" \t\r\n");
+    auto result = metadata.substr(0, separator);
+    if (result.size() != 128) {
+        throw std::runtime_error("Expected a SHA-512 checksum");
+    }
+    for (char& digit : result) {
+        const auto value = static_cast<unsigned char>(digit);
+        if (std::isxdigit(value) == 0) {
+            throw std::runtime_error("Invalid checksum");
+        }
+        digit = static_cast<char>(std::tolower(value));
+    }
+    return result;
+}
+}
