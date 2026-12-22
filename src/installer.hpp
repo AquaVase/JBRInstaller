@@ -20,7 +20,11 @@ struct Settings {
 // Parse published SDK links for the given OS and CPU into unique packages.
 std::vector<Package> catalog(const std::string& body, const std::string& target);
 
-// Return the expected lowercase SHA-512 digest or reject malformed metadata.
+// Validate a branch argument and strip the optional GitHub tree prefix.
+std::string branchName(std::string input);
+// Extract ordered, distinct release tags from the branch README.
+std::vector<std::string> releaseTags(const std::string& markdown);
+// Return a lowercase SHA-256 or SHA-512 digest or reject malformed metadata.
 std::string digest(const std::string& metadata);
 
 // The platform backend supplies the native package target and installation root.
@@ -28,7 +32,7 @@ std::string target();
 // Return the default parent directory for machine installations.
 std::filesystem::path defaultRoot();
 // Fetch one page of GitHub release notes as text.
-std::string releases(unsigned page);
+std::string releases(unsigned page, const std::string& branch);
 // Download and verify a package, returning its newly installed directory.
 std::filesystem::path install(const Package& package, const std::filesystem::path& root);
 // Apply selected machine settings to the installed SDK, throwing on error.

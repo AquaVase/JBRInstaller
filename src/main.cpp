@@ -51,6 +51,7 @@ static Settings options() {
 // Handle command-line switches and return success on listing, cancellation or installation.
 static int run(int count, wchar_t** arguments) {
     unsigned page = 1;
+    std::string branch;
     bool listOnly = false;
     const auto systemRoot = defaultRoot();
     auto root = systemRoot;
@@ -58,6 +59,9 @@ static int run(int count, wchar_t** arguments) {
         const std::wstring option = arguments[index];
         if (option == L"--list") {
             listOnly = true;
+        } else if (option == L"--branch" && index + 1 < count) {
+            ++index;
+            branch = branchName(winrt::to_string(arguments[index]));
         } else if (option == L"--page" && index + 1 < count) {
             ++index;
             page = number(winrt::to_string(arguments[index]));
@@ -65,14 +69,17 @@ static int run(int count, wchar_t** arguments) {
             ++index;
             root = std::filesystem::absolute(arguments[index]);
         } else {
-            std::cout << "JBRInstaller [--list] [--page N] [--dir PARENT]\n";
+            std::cout << "JBRInstaller [--list] [--branch NAME] [--page N] [--dir PARENT]\n";
             return option == L"--help" ? 0 : 1;
         }
     }
     const auto platform = target();
     while (true) {
         std::cout << platform << " | GitHub releases | page " << page << '\n';
-        const auto notes = releases(page);
+        if (!branch.empty()) {
+            std::cout << "Branch README: " << branch << '\n';
+        }
+        const auto notes = releases(page, branch);
         if (notes.empty()) {
             std::cout << "End of releases.\n";
             return 0;

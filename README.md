@@ -21,9 +21,11 @@ ctest --test-dir build -C Release --output-on-failure
 .\build\Release\JBRInstaller.exe --list --page 2
 ```
 
+使用 `--branch tree/jbr11 --list` 查看 JBR 11，使用 `--branch jbr11` 进入安装。分支模式仅列出该分支 README 直接链接的 GitHub Releases 中的兼容 SDK，可能不包含所有历史构建。省略该参数可浏览整个仓库的发布列表。
+
 每页读取 10 条发布记录。输入序号选择构建，输入 n 翻页，q 退出。普通开发可选标准版，需要内嵌浏览器时选带 jcef 的构建，调试虚拟机时可选 fastdebug。具体选项以该页文件名为准。仅接受发布说明中带校验链接的 JetBrains SDK，跳过符号包，同一构建优先 ZIP。旧版链接格式可能无法识别。
 
-确认安装时输入小写 y。程序从 JetBrains 下载，在临时目录校验 SHA-512 并解压，检查 java.exe 和 javac.exe 后移入目标目录。已有同名目录时停止。网络请求每次等待上限为三分钟，GitHub 匿名访问受限时请稍后重试。
+确认安装时输入小写 y。程序从 JetBrains 下载，在临时目录校验 SHA-512 或 SHA-256 并解压，检查 java.exe 和 javac.exe 后移入目标目录。已有同名目录时停止。网络请求每次等待上限为三分钟，GitHub 匿名访问受限时请稍后重试。
 
 ## 系统设置
 

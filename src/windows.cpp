@@ -66,8 +66,40 @@ static Web::Http::HttpResponseMessage fetch(const std::string& url) {
     return response;
 }
 
+// Read a UTF-8 response as text for GitHub metadata parsing.
+static winrt::hstring readText(const std::string& url) {
+    auto response = fetch(url);
+    auto content = response.Content();
+    return receive(content.ReadAsStringAsync());
+}
+
+// Resolve the branch's release index since older tags can target master.
+static std::string branchReleases(unsigned page, const std::string& branch) {
+    const std::string raw = "https://raw.githubusercontent.com/JetBrains/JetBrainsRuntime/";
+    const auto markdown = readText(raw + branch + "/README.md");
+    const auto tags = releaseTags(winrt::to_string(markdown));
+    if (tags.empty()) {
+        throw std::runtime_error("No release links in this branch README");
+    }
+    constexpr size_t pageSize = 10;
+    const size_t start = (page - 1) * pageSize;
+    const std::string endpoint = "https://api.github.com/repos/JetBrains/JetBrainsRuntime/releases/tags/";
+    std::string body;
+    for (size_t index = start; index < tags.size() && index < start + pageSize; ++index) {
+        const auto json = readText(endpoint + tags[index]);
+        const auto release = Data::Json::JsonObject::Parse(json);
+        const auto notes = release.GetNamedString(L"body", L"");
+        body += winrt::to_string(notes);
+        body += '\n';
+    }
+    return body;
+}
+
 // Decode GitHub JSON before scanning Markdown so escaped characters remain intact.
-std::string releases(unsigned page) {
+std::string releases(unsigned page, const std::string& branch) {
+    if (!branch.empty()) {
+        return branchReleases(page, branch);
+    }
     const std::string endpoint = "https://api.github.com/repos/JetBrains/JetBrainsRuntime/releases?per_page=10&page=";
     auto response = fetch(endpoint + std::to_string(page));
     auto content = response.Content();
@@ -94,7 +126,8 @@ static void download(const Package& package, const fs::path& archive) {
     auto response = fetch(base + package.file);
     auto payload = response.Content();
     auto stream = receive(payload.ReadAsInputStreamAsync());
-    auto provider = Core::HashAlgorithmProvider::OpenAlgorithm(L"SHA512");
+    const auto algorithm = expected.size() == 64 ? L"SHA256" : L"SHA512";
+    auto provider = Core::HashAlgorithmProvider::OpenAlgorithm(algorithm);
     auto hash = provider.CreateHash();
     std::ofstream output;
     output.exceptions(std::ios::failbit | std::ios::badbit);
@@ -119,9 +152,9 @@ static void download(const Package& package, const fs::path& archive) {
     const auto value = hash.GetValueAndReset();
     const auto actual = CryptographicBuffer::EncodeToHexString(value);
     if (digest(winrt::to_string(actual)) != expected) {
-        throw std::runtime_error("SHA-512 mismatch");
+        throw std::runtime_error("Checksum mismatch");
     }
-    std::cout << "\nSHA-512 verified. Extracting...\n";
+    std::cout << "\nChecksum verified. Extracting...\n";
 }
 
 // Launch system tar directly with fixed arguments inside the private staging directory.

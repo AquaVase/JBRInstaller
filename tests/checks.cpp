@@ -20,6 +20,16 @@ static std::string links(const std::string& file) {
 
 // Verify architecture, feature, format and checksum selection offline.
 static void catalogChecks() {
+    require(jbr::branchName("tree/jbr11") == "jbr11", "Branch prefix");
+    require(jbr::branchName("jbr11") == "jbr11", "Plain branch");
+    const std::string link = "[11](https://github.com/JetBrains/JetBrainsRuntime/releases/tag/jbr11_0_15b2043.56)";
+    const auto tags = jbr::releaseTags(link + link);
+    require(tags.size() == 1 && tags.front() == "jbr11_0_15b2043.56", "Branch tags");
+    const auto legacy = links("jbrsdk-11_0_15-windows-x64-fastdebug-b2043.56.tar.gz");
+    const auto builds = jbr::catalog(legacy, "windows-x64");
+    require(builds.size() == 1 && builds.front().major == "11", "JBR 11 parsing");
+    const std::string sha256(64, 'b');
+    require(jbr::digest(sha256 + "  sdk.tar.gz") == sha256, "SHA-256 parsing");
     const std::string stem = "jbrsdk_jcef-21.0.2-windows-x64-b123.4";
     auto notes = links(stem + ".tar.gz") + links(stem + ".zip");
     notes += links(stem + "_pdb.zip");
