@@ -238,7 +238,7 @@ struct Dialog {
             SendDlgItemMessageW(window, id, CB_SETCURSEL, 0, 0);
         }
         write(ID_ROOT, jbr::defaultRoot().native());
-        SendDlgItemMessageW(window, ID_LIST, LB_SETHORIZONTALEXTENT, 850, 0);
+        SendDlgItemMessageW(window, ID_LIST, LB_SETHORIZONTALEXTENT, 0, 0);
         winrt::check_bool(SetTimer(window, 1, 150, nullptr) != 0);
         refresh(1);
     }
