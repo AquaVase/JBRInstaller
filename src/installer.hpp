@@ -1,5 +1,7 @@
 #pragma once
 #include <filesystem>
+#include <functional>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -33,8 +35,11 @@ std::string target();
 std::filesystem::path defaultRoot();
 // Fetch one page of GitHub release notes as text.
 std::string releases(unsigned page, const std::string& branch);
+// Report bytes received and whether extraction has started.
+using Progress = std::function<void(std::uint64_t, bool)>;
 // Download and verify a package, returning its newly installed directory.
-std::filesystem::path install(const Package& package, const std::filesystem::path& root);
+std::filesystem::path install(const Package& package, const std::filesystem::path& root,
+                              const Progress& progress = {});
 // Apply selected machine settings to the installed SDK, throwing on error.
 void configure(const Settings& settings, const std::filesystem::path& home, const std::string& major);
 }

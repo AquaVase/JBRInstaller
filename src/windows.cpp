@@ -116,7 +116,7 @@ std::string releases(unsigned page, const std::string& branch) {
 }
 
 // Stream the selected SDK to disk, failing before extraction on checksum mismatch.
-static void download(const Package& package, const fs::path& archive) {
+static void download(const Package& package, const fs::path& archive, const Progress& progress) {
     const std::string base = "https://cache-redirector.jetbrains.com/intellij-jbr/";
     auto metadata = fetch(base + package.checksum);
     auto content = metadata.Content();
@@ -146,7 +146,11 @@ static void download(const Package& package, const fs::path& archive) {
         const auto bytes = reinterpret_cast<const char*>(chunk.data());
         output.write(bytes, length);
         total += length;
-        std::cout << "\rDownloaded " << total / chunkSize << " MiB" << std::flush;
+        if (progress) {
+            progress(total, false);
+        } else {
+            std::cout << "\rDownloaded " << total / chunkSize << " MiB" << std::flush;
+        }
     }
     output.close();
     const auto value = hash.GetValueAndReset();
@@ -154,7 +158,11 @@ static void download(const Package& package, const fs::path& archive) {
     if (digest(winrt::to_string(actual)) != expected) {
         throw std::runtime_error("Checksum mismatch");
     }
-    std::cout << "\nChecksum verified. Extracting...\n";
+    if (progress) {
+        progress(total, true);
+    } else {
+        std::cout << "\nChecksum verified. Extracting...\n";
+    }
 }
 
 // Launch system tar directly with fixed arguments inside the private staging directory.
@@ -170,7 +178,7 @@ static void extract(const fs::path& stage) {
     startup.cb = sizeof(startup);
     PROCESS_INFORMATION process{};
     const BOOL launched = CreateProcessW(tar.c_str(), command, nullptr, nullptr, FALSE,
-        0, nullptr, stage.c_str(), &startup, &process);
+        CREATE_NO_WINDOW, nullptr, stage.c_str(), &startup, &process);
     winrt::check_bool(launched);
     CloseHandle(process.hThread);
     const auto wait = WaitForSingleObject(process.hProcess, INFINITE);
@@ -195,7 +203,7 @@ struct Stage {
 };
 
 // Publish a complete SDK by renaming within the destination volume.
-fs::path install(const Package& package, const fs::path& root) {
+fs::path install(const Package& package, const fs::path& root, const Progress& progress) {
     const auto extension = package.file.ends_with(".zip") ? 4u : 7u;
     const auto destination = root / package.file.substr(0, package.file.size() - extension);
     if (fs::exists(destination)) {
@@ -212,7 +220,7 @@ fs::path install(const Package& package, const fs::path& root) {
     Stage stage{path};
     const auto unpack = path / "unpack";
     fs::create_directory(unpack);
-    download(package, path / "sdk.archive");
+    download(package, path / "sdk.archive", progress);
     extract(path);
     for (const auto& entry : fs::directory_iterator(unpack)) {
         const auto source = entry.path();

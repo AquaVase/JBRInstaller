@@ -1,0 +1,15 @@
+#define ID_WINDOW 100
+#define ID_BRANCH 101
+#define ID_FETCH 102
+#define ID_PREV 103
+#define ID_NEXT 104
+#define ID_LIST 105
+#define ID_ROOT 106
+#define ID_BROWSE 107
+#define ID_HOME 108
+#define ID_PATH 109
+#define ID_KEYS 110
+#define ID_INSTALL 111
+#define ID_STATUS 112
+#define ID_PROGRESS 113
+#define ID_PAGE 114

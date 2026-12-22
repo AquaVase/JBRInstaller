@@ -1,6 +1,12 @@
 # JBRInstaller
 
-C++20 命令行安装器，从 [JetBrainsRuntime Releases](https://github.com/JetBrains/JetBrainsRuntime/releases) 分页读取发布说明，按 Windows 原生架构列出 JBRSDK。支持 x64 和 ARM64 识别，已在 Windows 11 x64 验证。
+C++20 安装器，提供原生 Win32 中文界面与命令行入口，从 [JetBrainsRuntime Releases](https://github.com/JetBrains/JetBrainsRuntime/releases) 分页读取发布说明，按 Windows 原生架构列出 JBRSDK。支持 x64 和 ARM64 识别，已在 Windows 11 x64 验证。
+
+## 图形界面
+
+运行 `build\Release\JBRInstallerUI.exe`。默认加载全部发布，选择 jbr11 或手动输入分支名后点击“刷新列表”。选中构建，指定安装父目录并按需勾选系统设置，点击“安装”核对更改。下载与解压在后台执行，窗口显示已下载的 MiB 数。确认前可取消，操作开始后需等到完成再关闭。
+
+默认安装目录和系统设置需要管理员权限。普通用户可选择个人可写目录，并保持所有系统选项为默认值。
 
 ## 构建与启动
 
